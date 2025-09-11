@@ -16,16 +16,16 @@ export default function Index({ links, q, base }) {
     };
 
     const remove = (id) => router.delete(`/links/${id}`);
+    function labelText(label) {
+        if (label.includes('Previous') || label.includes('<<')) return '<<';
+        if (label.includes('Next') || label.includes('>>')) return '>>';
+        return label;
+    }
     return (
         <div>
             <h1>Url Shorten App</h1>
             <form onSubmit={onSubmit}>
-                <input
-                    type="url"
-                    placeholder="https://example.com/..."
-                    value={DataTransfer.long_url}
-                    onChange={(e) => setData('long_url', e.target.value)}
-                />
+                <input type="url" placeholder="https://example.com/..." value={data.long_url} onChange={(e) => setData('long_url', e.target.value)} />
                 <button disabled={processing}>Click to Shorten Url</button>
             </form>
 
@@ -34,7 +34,7 @@ export default function Index({ links, q, base }) {
                 <button>Search</button>
             </form>
 
-            <table>
+            <table className="my-table">
                 <thead>
                     <tr>
                         <th>Shorten Url</th>
@@ -46,13 +46,13 @@ export default function Index({ links, q, base }) {
 
                 <tbody>
                     {links.data.map((l) => (
-                        <tr>
+                        <tr key={l.id}>
                             <td>
                                 <a href={`${base}/r/${l.code}`} target="_blank" rel="noreferrer">
                                     {base}/r/{l.code}
                                 </a>
                             </td>
-                            <td>{l.long_url}</td>
+                            <td className="long-url-cell">{l.long_url}</td>
                             <td>{l.clicks}</td>
                             <td>
                                 <button type="button" onClick={() => remove(l.id)}>
@@ -63,17 +63,16 @@ export default function Index({ links, q, base }) {
                     ))}
                 </tbody>
             </table>
-
             <div>
-                {links.links.map((p, i) =>
-                    p.url ? (
-                        <Link href={p.url} preserveScroll>
-                            <span>{p.label.replace('&laquo; Previous', '').replace('Next &raquo;', '')}</span>
+                {links.links.map((p, i) => {
+                    if (!p.url) return <span key={i}>{labelText(p.label)}</span>;
+                    const u = new URL(p.url);
+                    return (
+                        <Link key={i} href={`${u.pathname}${u.search}`} preserveScroll>
+                            <span>{labelText(p.label)}</span>
                         </Link>
-                    ) : (
-                        <span>{p.label}</span>
-                    ),
-                )}
+                    );
+                })}
             </div>
         </div>
     );

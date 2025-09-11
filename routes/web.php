@@ -18,5 +18,5 @@
     Route::delete("/links/{link}", [LinkController::class, 'destroy'])
         ->name('links.destroy');
 
-    Route::get("/r/{code}", [RedirectController::class])
+    Route::get("/r/{code}", RedirectController::class)
         ->name('redirect');

@@ -17,7 +17,7 @@ class LinkController extends Controller
 
         $q = $request->get('q');
         $links = Link::when($q, fn($qr)
-        => $qr->where('long_url', 'ilike', '%$q%'))
+        => $qr->where('long_url', 'like', "%$q%"))
             ->orderByDesc('updated_at')
             ->paginate(10)
             ->withQueryString();
@@ -25,7 +25,7 @@ class LinkController extends Controller
         return Inertia::render('Links/Index', [
             "links" => $links,
             "q" => $q,
-            "base" => config('app.url'), // mục đích hiển thị short url
+            "base" => config('app.url'), 
         ]);
     }
 
